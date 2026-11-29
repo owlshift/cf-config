@@ -53,6 +53,18 @@ rule-providers:
     path: ./ruleset/cn.yaml
     interval: 86400
 proxies:
+- name: 直连443
+  type: vless
+  server: 129.153.118.244
+  port: 443
+  uuid: dc4d999b-2c0f-4a35-83dc-dc3376a364d0
+  tls: true
+  flow: xtls-rprx-vision
+  servername: www.microsoft.com
+  reality-opts:
+    public-key: NS6CqFbjhMT7_sQ63w1PVA_CQ30BVE4o65gWQu5-rUU
+    short-id: 79450e1f88bd2d47
+  client-fingerprint: chrome
 - name: CF隧道1
   type: vless
   server: again-expansys-fixtures-incomplete.trycloudflare.com
@@ -88,12 +100,12 @@ proxies:
 proxy-groups:
 - name: 自动
   type: fallback
-  proxies: [CF隧道1, CF隧道2]
+  proxies: [CF隧道1, CF隧道2, 直连443]
   url: "https://www.google.com/generate_204"
   interval: 180
 - name: 选择
   type: select
-  proxies: [自动, CF隧道1, CF隧道2, DIRECT]
+  proxies: [自动, CF隧道1, CF隧道2, 直连443, DIRECT]
 rules:
 - RULE-SET,private,DIRECT
 - RULE-SET,aitools,选择
