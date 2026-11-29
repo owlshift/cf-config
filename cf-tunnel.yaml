@@ -17,19 +17,40 @@ sniffer:
     TLS: {ports: [443, 8443]}
     HTTP: {ports: [80, 8080-8880]}
 rule-providers:
+  private:
+    type: http
+    behavior: domain
+    format: yaml
+    url: https://owlshift.github.io/cf-config/rules/private.txt
+    path: ./ruleset/private.yaml
+    interval: 86400
+  aitools:
+    type: http
+    behavior: domain
+    format: yaml
+    url: https://owlshift.github.io/cf-config/rules/proxy.yaml
+    path: ./ruleset/aitools.yaml
+    interval: 86400
+  proxy:
+    type: http
+    behavior: domain
+    format: yaml
+    url: https://owlshift.github.io/cf-config/rules/proxy.txt
+    path: ./ruleset/proxy.yaml
+    interval: 86400
+  direct:
+    type: http
+    behavior: domain
+    format: yaml
+    url: https://owlshift.github.io/cf-config/rules/direct.txt
+    path: ./ruleset/direct.yaml
+    interval: 86400
   cn:
     type: http
     behavior: domain
     format: yaml
     url: https://owlshift.github.io/cf-config/rules/cn.yaml
-    path: ./rules/cn.yaml
-    interval: 86400
-  proxylist:
-    type: http
-    behavior: domain
-    format: yaml
-    url: https://owlshift.github.io/cf-config/rules/proxy.yaml
-    path: ./rules/proxy.yaml
+    path: ./ruleset/cn.yaml
     interval: 86400
 proxies:
 - name: CF隧道1
@@ -74,7 +95,10 @@ proxy-groups:
   type: select
   proxies: [自动, CF隧道1, CF隧道2, DIRECT]
 rules:
-- RULE-SET,proxylist,选择
+- RULE-SET,private,DIRECT
+- RULE-SET,aitools,选择
+- RULE-SET,proxy,选择
+- RULE-SET,direct,DIRECT
 - RULE-SET,cn,DIRECT
 - DOMAIN-SUFFIX,cn,DIRECT
 - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
