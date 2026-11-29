@@ -16,6 +16,21 @@ sniffer:
   sniff:
     TLS: {ports: [443, 8443]}
     HTTP: {ports: [80, 8080-8880]}
+rule-providers:
+  cn:
+    type: http
+    behavior: domain
+    format: yaml
+    url: https://owlshift.github.io/cf-config/rules/cn.yaml
+    path: ./rules/cn.yaml
+    interval: 86400
+  proxylist:
+    type: http
+    behavior: domain
+    format: yaml
+    url: https://owlshift.github.io/cf-config/rules/proxy.yaml
+    path: ./rules/proxy.yaml
+    interval: 86400
 proxies:
 - name: CF隧道1
   type: vless
@@ -59,4 +74,12 @@ proxy-groups:
   type: select
   proxies: [自动, CF隧道1, CF隧道2, DIRECT]
 rules:
+- RULE-SET,proxylist,选择
+- RULE-SET,cn,DIRECT
+- DOMAIN-SUFFIX,cn,DIRECT
+- IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+- IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+- IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+- IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+- IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
 - MATCH,选择
